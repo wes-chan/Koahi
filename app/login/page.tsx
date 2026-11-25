@@ -48,7 +48,7 @@ export default function Login() {
         <div className="flex-1 flex flex-col justify-start pt-[18vh] px-5 gap-3">
           <h1 className="text-3xl font-bold">Welcome back</h1>
           <p className="text-sm">
-            Enter your email and we&apwos;ll send you a link to sign in. No
+            Enter your email and we&apos;ll send you a link to sign in. No
             password needed.
           </p>
 

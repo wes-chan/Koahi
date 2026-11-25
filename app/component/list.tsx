@@ -1,6 +1,9 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import Link from "next/link";
 import SetTarget from "./set-target";
+import { Pencil } from "lucide-react";
+
+
 
 export default async function List() {
   const { data: cards, error } = await supabaseAdmin
@@ -25,14 +28,9 @@ export default async function List() {
               <p className="text-sm">{card.variation} </p>
             </div>
           </Link>
-          {card.target_price != null ? (
-            <div className="">
-              <span>${card.target_price}</span>
-              <p>target</p>
-            </div>
-          ) : (
-            <SetTarget cardId={card.id} />
-          )}
+         
+            <SetTarget cardId={card.id} currentTarget={card.target_price}/>
+        
         </li>
       ))}
     </ul>

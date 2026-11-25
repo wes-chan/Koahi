@@ -7,9 +7,16 @@ import {
 } from "@/components/ui/popover";
 
 import { setTarget } from "@/lib/card";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 
-export default function SetTarget({ cardId }: { cardId: string }) {
+export default function SetTarget({
+  cardId,
+  currentTarget,
+}: {
+  cardId: string;
+  currentTarget: string | null;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,8 +34,21 @@ export default function SetTarget({ cardId }: { cardId: string }) {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="border px-2 py-1 rounded-sm">
-        Set Target
+      <PopoverTrigger className="hover:cursor-pointer">
+        {currentTarget != null ? (
+          <span className="flex flex-col items-end">
+            <span className="font-mono font-medium">
+              ${Number(currentTarget).toFixed(2)}
+            </span>
+            <span className="flex items-center gap-1">
+              <Pencil className="size-3" aria-hidden="true" /> target
+            </span>
+          </span>
+        ) : (
+          <span className="rounded-full border border-dashed border-border-dashed px-3 py-2 text-sm font-medium">
+            Set target
+          </span>
+        )}
       </PopoverTrigger>
       <PopoverContent className="border-b-3 border-primary">
         <form className="flex flex-col gap-2" action={save}>
@@ -43,6 +63,7 @@ export default function SetTarget({ cardId }: { cardId: string }) {
             <span className="font-mono text-muted-foreground">$</span>
             <input
               name="target_price"
+              defaultValue={currentTarget ?? ""}
               id="target_price"
               type="number"
               inputMode="decimal"
@@ -60,8 +81,11 @@ export default function SetTarget({ cardId }: { cardId: string }) {
 
           {error && <p className="text-xs text-destructive">{error}</p>}
 
-          <button type="submit" className="bg-primary rounded-md h-11 text-lg">
-            Save
+          <button
+            type="submit"
+            className="cursor-pointer bg-primary rounded-md h-11 text-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/40"
+          >
+            {currentTarget != null ? "Update target" : "Save"}
           </button>
         </form>
       </PopoverContent>
