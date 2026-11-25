@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import Link from "next/link";
-
+import SetTarget from "./set-target";
 
 export default async function List() {
   const { data: cards, error } = await supabaseAdmin
@@ -14,35 +14,25 @@ export default async function List() {
   return (
     <ul className="">
       {cards.map((card) => (
-        <li key={card.id}>
+        <li key={card.id} className="flex justify-between gap-3 border-t py-4 items-center">
           <Link
             href={`/cards/${card.id}`}
-            className="flex justify-between gap-3 border-t py-4 items-center"
+            className=""
           >
             <div className="min-w-0">
               <p className="text-xs truncate">{card.set_name}</p>
-              <h3  className="text-sm font-bold">{card.name}</h3>
+              <h3 className="text-sm font-bold">{card.name}</h3>
               <p className="text-sm">{card.variation} </p>
             </div>
-
-
-           {card.target_price != null ? (
-            <div className="flex flex-col justify-center">
+          </Link>
+          {card.target_price != null ? (
+            <div className="">
               <span>${card.target_price}</span>
               <p>target</p>
             </div>
-
-           ) : (
-
-            <button type="button" className="border text-sm px-3 py-2 rounded-xl" >
-              Set target
-            </button>
-
-
-
-
-            )}
-          </Link>
+          ) : (
+            <SetTarget />
+          )}
         </li>
       ))}
     </ul>
