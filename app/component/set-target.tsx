@@ -5,7 +5,11 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from "@/components/ui/popover";
-import { Button } from "@base-ui/react";
+
+function setTarget(){
+  
+}
+
 
 
 
@@ -16,7 +20,7 @@ export default function SetTarget() {
         Set Target
       </PopoverTrigger>
       <PopoverContent className="border-b-3 border-primary">
-        <form className="flex flex-col gap-2">
+        <form className="flex flex-col gap-2" action={setTarget}>
           <label htmlFor="target_price"  className="text-xs font-medium text-muted-foreground">Target price</label>
 
           <div className="flex h-11 gap-1.5 border-2 items-center rounded-xl px-2 focus-within:border-foreground focus-within:ring-1 focus-within:ring-ring/30">
@@ -27,7 +31,7 @@ export default function SetTarget() {
         
         </div>
         <p className="text-xs text-muted-foreground">Shipping included - AUD</p>
-        <Button type="submit" className="bg-primary rounded-md h-11 text-lg">Save</Button>
+        <button type="submit" className="bg-primary rounded-md h-11 text-lg">Save</button>
         </form>
       </PopoverContent>
     </Popover>
