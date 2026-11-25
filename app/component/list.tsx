@@ -31,7 +31,7 @@ export default async function List() {
               <p>target</p>
             </div>
           ) : (
-            <SetTarget />
+            <SetTarget cardId={card.id} />
           )}
         </li>
       ))}
