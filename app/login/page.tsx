@@ -39,13 +39,13 @@ export default function Login() {
   }
 
   return (
-    <>
+    
       <div className="min-h-dvh flex flex-col">
         <header>
           <span className="text-2xl lowercase">Koahi</span>
         </header>
 
-        <div className="flex-1 flex flex-col justify-start pt-[18vh] px-5 gap-3">
+        <div className="flex-1 flex flex-col justify-start pt-[18vh] px-5 gap-3 w-full max-w-xl mx-auto">
           <h1 className="text-3xl font-bold">Welcome back</h1>
           <p className="text-sm">
             Enter your email and we&apos;ll send you a link to sign in. No
@@ -74,6 +74,6 @@ export default function Login() {
           <Link href="/" className="underline">Back to the Hunt List</Link>
         </footer>
       </div>
-    </>
+   
   );
 }
