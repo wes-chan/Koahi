@@ -7,7 +7,9 @@ export default function Home() {
       <Suspense fallback={<div className="h-16" />}>
         <Header />
       </Suspense>
+      <Suspense fallback={<p className="px-5 text-sm text-muted-foreground">Loading hunt list...</p>}>
       <HuntList />
+      </Suspense>
     </>
   );
 }
