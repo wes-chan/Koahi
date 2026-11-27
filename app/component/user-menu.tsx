@@ -25,7 +25,7 @@ export default function UserMenu({ email }: { email: string }) {
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger className="rounded-full bg-primary size-8 flex shrink-0 items-center justify-center text-lg">
         {email[0].toUpperCase()}
       </DropdownMenuTrigger>
@@ -36,8 +36,6 @@ export default function UserMenu({ email }: { email: string }) {
           <p className="truncate text-sm font-medium">{email}</p>
         </div>
         <DropdownMenuGroup>
-            <DropdownMenuLabel>Collection</DropdownMenuLabel>
-            <DropdownMenuItem></DropdownMenuItem>
              <DropdownMenuItem>Setting</DropdownMenuItem>
         </DropdownMenuGroup>
         

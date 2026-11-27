@@ -11,7 +11,7 @@ export default async function Header() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="flex items-center justify-between px-5 py-4">
+    <header className="flex items-center justify-between  px-4 py-4">
       <Link href="/" className="lowercase text-xl">
         Koahi
       </Link>

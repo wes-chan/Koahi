@@ -33,7 +33,7 @@ export default function AddCard() {
         setOpen(false);
     }
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={setOpen} modal={false}>
       <DialogTrigger className="bg-primary py-2 px-3 rounded-xl hover:-translate-y-1 transition-transform duration-100">
         + Add Card
       </DialogTrigger>

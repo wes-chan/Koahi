@@ -4,8 +4,13 @@ import List from "../component/list";
 import ApiStatus from "../component/api-status";
 import { Suspense } from "react";
 import AddCard from "../component/add-card";
+import { createClient } from "@/lib/supabase/server";
 
-export default function HuntList() {
+
+
+export default async function HuntList() {
+const supabase = await createClient();
+const { data: {user} } = await supabase.auth.getUser();
   return (
     <>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
@@ -14,7 +19,7 @@ export default function HuntList() {
         <section className="mt-8 space-y-2">
           <div className="flex justify-between items-center">
             <h1 className=" text-4xl">16 to find</h1>
-            <AddCard />
+           {user && <AddCard />}
           </div>
           <p className="text-sm">
             You get pinged when a listing hits your target
