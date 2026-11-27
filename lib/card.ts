@@ -59,10 +59,12 @@ export async function addCard(formData: FormData) {
   if (!set_name) return { error: "Enter the set" };
   if (!name) return { error: "Enter the name" };
   if (!search_query) return { error: "Enter what to search eBay for" };
-  if (target_price !== null && (!Number.isFinite(target_price)  || target_price <= 0)){
-    return {error: "Enter a target price above $0, or leave it empty"}
+  if (
+    target_price !== null &&
+    (!Number.isFinite(target_price) || target_price <= 0)
+  ) {
+    return { error: "Enter a target price above $0, or leave it empty" };
   }
-
 
   const { error } = await supabaseAdmin.from("cards").insert({
     set_name,
@@ -76,6 +78,29 @@ export async function addCard(formData: FormData) {
   if (error) {
     console.error("addCard failed: ", error);
     return { error: "Couldn't add the card. Please try again" };
+  }
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deleteCard(formData: FormData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { error: "Sign in to delete a card" };
+  }
+
+  const id = formData.get("id");
+  if (typeof id !== "string" || !id) return { error: "Card ID is invalid" };
+
+  const { error } = await supabaseAdmin.from("cards").delete().eq("id", id);
+
+  if (error) {
+    console.error("deleteCard failed: ", error);
+    return { error: "Couldn't delete the card. Please try again" };
   }
 
   revalidatePath("/");

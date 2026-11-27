@@ -1,12 +1,13 @@
 "use client";
 
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import {
   Popover,
   PopoverTrigger,
   PopoverContent,
 } from "@/components/ui/popover";
 
-import { setTarget } from "@/lib/card";
+import { setTarget, deleteCard } from "@/lib/card";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 
@@ -17,8 +18,12 @@ export default function SetTarget({
   cardId: string;
   currentTarget: string | null;
 }) {
+
+  
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
 
   async function save(formData: FormData) {
     const result = await setTarget(formData);
@@ -32,7 +37,26 @@ export default function SetTarget({
     setOpen(false);
   }
 
+  async function confirmDelete(){
+    const formData = new FormData();
+    formData.set("id", cardId);
+
+    const result = await deleteCard(formData);
+    
+
+     if (result?.error) {
+      setError(result.error);
+      setConfirmOpen(false);
+      setOpen(true);
+      return;
+    }
+
+    setError(null);
+    setOpen(false);
+    setConfirmOpen(false);
+  }
   return (
+    <>
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger className="hover:cursor-pointer">
         {currentTarget != null ? (
@@ -88,9 +112,31 @@ export default function SetTarget({
             {currentTarget != null ? "Update target" : "Save"}
           </button>
 
+          <button type="submit" onClick={() => { setOpen(false); setConfirmOpen(true); }} className="self-center text-xs text-destructive underline cursor-pointer">Delete Card</button>
+
 
         </form>
       </PopoverContent>
     </Popover>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this card?</AlertDialogTitle>
+            <AlertDialogDescription>It&apos;ll be removed from your hunt list. This can&apos;t be undone</AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-white">
+              Delete
+            </AlertDialogAction>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+
+
+</>
   );
 }
