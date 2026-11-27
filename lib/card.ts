@@ -4,8 +4,6 @@ import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "./supabase-admin";
 import { createClient } from "./supabase/server";
 
-
-
 export async function setTarget(formData: FormData) {
   const supabase = await createClient();
   const {
@@ -13,11 +11,8 @@ export async function setTarget(formData: FormData) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-     return { error: "Sign in to set a target" };
-    
+    return { error: "Sign in to set a target" };
   }
-
-
 
   const id = formData.get("id");
   const price = Number(formData.get("target_price"));
@@ -46,34 +41,43 @@ export async function setTarget(formData: FormData) {
 
 export async function addCard(formData: FormData) {
   const supabase = await createClient();
-  const {data: {user}} = await supabase.auth.getUser();
-   if (!user) {
-     return { error: "Sign in to set a target" };
-    
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { error: "Sign in to add a card" };
   }
 
-  const get = (key: string) => String(formData.get(key) ?? "");
-  const setName = get("set_name");
+  const get = (key: string) => String(formData.get(key) ?? "").trim();
+  const set_name = get("set_name");
   const name = get("name");
   const variation = get("variation") || null;
-  const searchQuery = get("search_query");
-  const targetPrice = get("target_price");
+  const search_query = get("search_query");
+  const targetRaw = get("target_price");
+  const target_price = targetRaw ? Number(targetRaw) : null;
 
-  const { error } = await supabaseAdmin
-    .from("cards")
-    .insert({})
+  if (!set_name) return { error: "Enter the set" };
+  if (!name) return { error: "Enter the name" };
+  if (!search_query) return { error: "Enter what to search eBay for" };
+  if (target_price !== null && (!Number.isFinite(target_price)  || target_price <= 0)){
+    return {error: "Enter a target price above $0, or leave it empty"}
+  }
 
-  
 
+  const { error } = await supabaseAdmin.from("cards").insert({
+    set_name,
+    name,
+    variation,
+    search_query,
+    target_price,
+    status: "missing",
+  });
 
+  if (error) {
+    console.error("addCard failed: ", error);
+    return { error: "Couldn't add the card. Please try again" };
+  }
 
-  
-  
-  
-  
   revalidatePath("/");
-return { success: true };
-
-
+  return { success: true };
 }
-
