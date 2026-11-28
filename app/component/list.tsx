@@ -1,17 +1,12 @@
-import { supabaseAdmin } from "@/lib/supabase-admin";
+
 import Link from "next/link";
 import SetTarget from "./set-target";
+import type { Card } from "@/lib/types";
 
 
 
-export default async function List() {
-  const { data: cards, error } = await supabaseAdmin
-    .from("cards")
-    .select("id, set_name, name, variation, target_price")
-    .eq("status", "missing")
-    .order("target_price", { ascending: true, nullsFirst: false });
+export default async function List({ cards } : { cards: Card[] }) {
 
-  if (error) return <p>Error: {error.message}</p>;
 
   return (
     <ul className="">

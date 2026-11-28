@@ -5,20 +5,32 @@ import ApiStatus from "../component/api-status";
 import { Suspense } from "react";
 import AddCard from "../component/add-card";
 import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 
 
 
 export default async function HuntList() {
+
+  const { data: cards, error } = await supabaseAdmin
+    .from("cards")
+    .select("id, set_name, name, variation, target_price")
+    .eq("status", "missing")
+    .order("target_price", { ascending: true, nullsFirst: false });
+
+  if (error) return <p>Error: {error.message}</p>;
+
+
+
 const supabase = await createClient();
 const { data: {user} } = await supabase.auth.getUser();
   return (
     <>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
-        <Progress />
+        {/* <Progress /> */}
 
         <section className="mt-8 space-y-2">
           <div className="flex justify-between items-center">
-            <h1 className=" text-4xl">16 to find</h1>
+            <h1 className=" text-4xl">{cards.length} to find</h1>
            {user && <AddCard />}
           </div>
           <p className="text-sm">
@@ -26,11 +38,11 @@ const { data: {user} } = await supabase.auth.getUser();
           </p>
         </section>
 
-        <ValueOverview />
+        {/* <ValueOverview /> */}
 
         <p className="py-4">Every card is checked hourly</p>
         <Suspense fallback={<p>Loading...</p>}>
-          <List />
+          <List cards={cards}/>
         </Suspense>
       </main>
       <Suspense fallback={<p>Loading...</p>}>
