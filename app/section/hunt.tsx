@@ -25,22 +25,21 @@ const supabase = await createClient();
 const { data: {user} } = await supabase.auth.getUser();
   return (
     <>
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
         {/* <Progress /> */}
 
         <section className="mt-8 space-y-2">
           <div className="flex justify-between items-center">
-            <h1 className=" text-4xl">{cards.length} to find</h1>
+            <h1 className=" text-5xl lg:text-6xl">{cards.length} to find</h1>
            {user && <AddCard />}
           </div>
-          <p className="text-sm">
-            You get pinged when a listing hits your target
+          <p className="text-sm py-4">
+            Checked hourly. You&apos;re pinged when a listing, posting included, comes in under your target.
           </p>
         </section>
 
         {/* <ValueOverview /> */}
 
-        <p className="py-4">Every card is checked hourly</p>
         <Suspense fallback={<p>Loading...</p>}>
           <List cards={cards}/>
         </Suspense>

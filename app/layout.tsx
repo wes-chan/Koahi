@@ -13,7 +13,7 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Koahi",
   description:
-    "Track missing cards in your Pokemon TCG master set,a nd get alerted",
+    "Track missing cards in your Pokemon TCG master set, and get alerted",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

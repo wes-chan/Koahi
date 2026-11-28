@@ -26,7 +26,7 @@ export default function UserMenu({ email }: { email: string }) {
 
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger className="rounded-full bg-primary size-8 flex shrink-0 items-center justify-center text-lg">
+      <DropdownMenuTrigger className="rounded-full bg-primary size-8 flex shrink-0 items-center justify-center text-lg cursor-pointer">
         {email[0].toUpperCase()}
       </DropdownMenuTrigger>
 

@@ -11,8 +11,8 @@ export default async function Header() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="flex items-center justify-between  px-4 py-4">
-      <Link href="/" className="lowercase text-xl">
+    <header className="flex items-center justify-between  w-full max-w-3xl mx-auto px-4 py-4">
+      <Link href="/" className="lowercase text-xl font-semibold">
         Koahi
       </Link>
 
@@ -21,7 +21,7 @@ export default async function Header() {
           <UserMenu email={user.email!}/>
       
       ) : (
-        <Link href="/login">Sign in</Link>
+        <Link href="/login" className="bg-primary py-1 px-3 rounded-xl hover:scale-105 transition-transform duration-200 ">Sign in</Link>
       )}
     </header>
   );
