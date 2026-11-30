@@ -31,11 +31,11 @@ export async function POST(req: NextRequest) {
     let apiCall = 0;
     const { calls: usedToday } = await getUsageToday();
 
-    if (usedToday >= DAILY_CAP){
+    if (usedToday >= DAILY_CAP) {
       console.log("Daily API cap reached");
       return;
     }
-    
+
     const token = await getToken();
     apiCall++;
 
@@ -87,18 +87,6 @@ export async function POST(req: NextRequest) {
 
         const total = l.price + (l.shipping ?? 0);
 
-        if (total > target) {
-          await supabaseAdmin.from("seen_listings").insert({
-            item_id: l.itemId,
-            card_id: card.id,
-            price: l.price,
-          });
-          continue;
-        }
-        const underBy = target - total;
-        const shippingText =
-          l.shipping !== undefined ? `$${l.shipping.toFixed(2)}` : "??";
-
         const { error: claimError } = await supabaseAdmin
           .from("seen_listings")
           .insert({
@@ -115,6 +103,13 @@ export async function POST(req: NextRequest) {
           }
           continue;
         }
+
+        if (total > target) {
+          continue;
+        }
+        const underBy = target - total;
+        const shippingText =
+          l.shipping !== undefined ? `$${l.shipping.toFixed(2)}` : "??";
 
         try {
           await sendDiscord([
@@ -141,13 +136,13 @@ export async function POST(req: NextRequest) {
               fields: [
                 {
                   name: "Price",
-                  value: `$${l.price} + ${shippingText}`,
+                  value: `$${l.price.toFixed(2)} + ${shippingText}`,
                   inline: true,
                 },
 
                 {
                   name: "Target",
-                  value: `$${card.target_price}`,
+                  value: `$${card.target_price.toFixed(2)}`,
                   inline: true,
                 },
 

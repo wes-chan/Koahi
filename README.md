@@ -2,6 +2,9 @@
 
 **Hourly eBay deal alerts for the cards on your wantlist**
 
+**Live:** [koahi.vercel.app](https://koahi.vercel.app)
+
+
 ## Why I built it
 I collected Pokemon cards as a kid, and when I got back into it, I asked myself what I actually wanted to collect. The answer was Psyduck. His moments in the anime always stood out to me, and he became my favourite Pokemon. So I set out to collect every unique Psyduck card ever printed.
 
@@ -12,25 +15,28 @@ Being in Australia made it harder. Most price guides show American prices, which
 So I thought: **Why keep my collection in one place and do the hunting in another?**  Koahi brings them together. It keeps my wantlist organised, and use that same list to watch eBay for me, so I hear about deals sooner, with Australian listings and shipping counted in the price.
 
 ## What it does
-- **Tracks your wantlist** - each card has its own search and target price
-- **Checks eBay every hour** using their official eBay Browser API
-- **Includes shipping to your postcode** - compares the total cost against your target
-- **Only alerts on new listings** - you're never pinged twice about the same one
+- **Tracks your wantlist**: each card has its own search and target price
+- **Checks eBay every hour**: using the official eBay Browse API
+- **Includes shipping to your postcode**: compares the total cost against your target
+- **Only alerts on new listings**: you're never pinged twice about the same one
 - **Sends Discord alerts** with the listing photo, price breakdown and how far under target.
+- **Manage it from the site**: sign in, add cards, edit targets, delete cards and search your list
 
 ## Tech Stack
 - Next.js (App Router) + TypeScript
-- Tailwind CSS
-- Supabase (Postgre)
-- eBay Browser API
+- Tailwind CSS + shadcn/ui
+- Supabase (PostgreSQL + Auth)
+- eBay Browse API
 - Discord Webhooks
-- GitHub Actions + Vercel
+- Vercel + cron-job.org
 
 ## How it works
 ```
-GitHub Action (every hour)
+cron-job.org (every hour)
     ↓
-/api/check - protected by a secret
+POST /api/check (protected by a secret)
+    ↓
+Respond immediately, then keep working in the background with after()
     ↓
 Check today's API usage → stop if over the daily cap
     ↓
@@ -40,11 +46,15 @@ For each missing card:
     search eBay (Buy it Now, ships to Australia, under target)
         ↓
     for each listing:
+        item price alone over target? → skip
+        already in seen_listings? → skip
+        no shipping in the search result? → look it up with getItem
         total = price + shipping to postcode
-        over target? → skip
-        already alerted? → skip
-        otherwise → Discord alert + remember it
-        ↓
+        claim it in seen_listings (unique key, duplicate → skip)
+        total over target? → skip (already stored, so it never looked up again)
+        otherwise → Discord alert
+                  → if Discord fails, release the claim so it retries next hour
+        ↓   
 Save today's API usage
 ```
 
