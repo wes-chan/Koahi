@@ -1,9 +1,10 @@
-import List from "../component/list";
+
 import ApiStatus from "../component/api-status";
 import AddCard from "../component/add-card";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getCurrentUser } from "@/lib/auth";
 import { connection } from "next/server";
+import SearchBrowser from "../component/searchbrowser";
 
 
 
@@ -39,7 +40,9 @@ await connection()
           </p>
         </section>
 
-        <List cards={cards} />
+        <SearchBrowser cards={cards} />
+
+       
       </main>
 
       <ApiStatus />
