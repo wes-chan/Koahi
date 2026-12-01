@@ -5,7 +5,7 @@ import type { Card } from "@/lib/types";
 
 export default function List({ cards }: { cards: Card[] }) {
   return (
-    <ul className="bg-card shadow-md rounded-2xl border border-border ">
+    <ul className="bg-card shadow-sm rounded-2xl border border-border ">
       {cards.map((card) => (
         <li
           key={card.id}

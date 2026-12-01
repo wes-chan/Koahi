@@ -10,7 +10,7 @@ export default async function Header() {
 
   return (
     <header className="flex items-center justify-between  w-full max-w-3xl mx-auto px-4 py-4">
-      <Link href="/" className="lowercase text-xl font-semibold">
+      <Link href="/" className="lowercase text-xl font-bold">
         Koahi
       </Link>
 

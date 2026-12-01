@@ -1,8 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useState } from "react"
-import { addCard } from "@/lib/card"
+import { useState } from "react";
+import { addCard } from "@/lib/card";
 import {
   Dialog,
   DialogClose,
@@ -19,24 +19,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function AddCard() {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-    const [open, setOpen] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+  async function save(formData: FormData) {
+    setError(null);
+    const result = await addCard(formData);
 
-    async function save(formData: FormData){
-        setError(null);
-        const result = await addCard(formData);
-
-        if (result.error){
-            setError(result.error);
-            return;
-        }
-        setOpen(false);
+    if (result.error) {
+      setError(result.error);
+      return;
     }
+    setOpen(false);
+  }
   return (
     <Dialog open={open} onOpenChange={setOpen} modal={false}>
-      <DialogTrigger className="bg-primary py-2 px-3 rounded-xl hover:-translate-y-1 transition-transform duration-100 inline-flex items-center">
-        <Plus className="mr-1 size-4" /> Add Card
+      <DialogTrigger className="bg-primary h-9 px-4 rounded-full text-sm font-semibold active:scale-95 hover:bg-primary-hover cursor-pointer transition-all duration-200 ring-1 ring-inset ring-primary-hover inline-flex items-center gap-1.5">
+        <Plus className="size-4" aria-hidden="true" /> Add card
       </DialogTrigger>
       <DialogContent>
         <form className="flex flex-col gap-4" action={save}>
@@ -48,7 +47,12 @@ export default function AddCard() {
             <div className="flex gap-4">
               <Field>
                 <Label htmlFor="set_name">Set</Label>
-                <Input id="set_name" name="set_name" placeholder="Aquapolis" required />
+                <Input
+                  id="set_name"
+                  name="set_name"
+                  placeholder="Aquapolis"
+                  required
+                />
               </Field>
 
               <Field>
@@ -86,12 +90,15 @@ export default function AddCard() {
                 min="0"
                 step="0.01"
                 inputMode="decimal"
-          
               />
             </Field>
           </FieldGroup>
 
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
 
           <DialogFooter>
             <DialogClose render={<Button variant="outline">Cancel</Button>} />

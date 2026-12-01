@@ -14,13 +14,13 @@ export default function SearchBrowser({ cards }: { cards: Card[] }) {
   cards;
 
   return (
-   <>
+<div className="space-y-3">
     <search>
       <label htmlFor="hunt-search" className="sr-only">
         Search
       </label>
 
-      <div className="flex h-10 items-center gap-2 px-3 bg-card rounded-full border border-border shadow-sm mb-3 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/10 transition duration-200 ease-out">
+      <div className="flex h-10 items-center gap-2 px-3 bg-card rounded-full border border-border shadow-sm focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/10 transition duration-200 ease-out">
         <Search aria-hidden="true" className="size-4 text-muted-foreground" />
         <input
           type="search"
@@ -38,6 +38,6 @@ export default function SearchBrowser({ cards }: { cards: Card[] }) {
 
     {filteredCards.length === 0 ?  <p role="status">No cards match &quot;{query}&quot;</p>: <List cards={filteredCards}/> }
    
-</>
+</div>
   );
 }
