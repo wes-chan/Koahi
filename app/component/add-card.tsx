@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+import { Plus } from "lucide-react";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,8 +35,8 @@ export default function AddCard() {
     }
   return (
     <Dialog open={open} onOpenChange={setOpen} modal={false}>
-      <DialogTrigger className="bg-primary py-2 px-3 rounded-xl hover:-translate-y-1 transition-transform duration-100">
-        + Add Card
+      <DialogTrigger className="bg-primary py-2 px-3 rounded-xl hover:-translate-y-1 transition-transform duration-100 inline-flex items-center">
+        <Plus className="mr-1 size-4" /> Add Card
       </DialogTrigger>
       <DialogContent>
         <form className="flex flex-col gap-4" action={save}>

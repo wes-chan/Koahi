@@ -62,8 +62,9 @@ export async function POST(req: NextRequest) {
       for (const l of listings) {
         const target = Number(card.target_price);
 
-        if (l.price > target) continue;
+        if (l.price + (l.shipping ?? 0) > target) continue;
 
+        // Skipping listings we've already check - saves a getItem call on repeat runs
         const { data: seen } = await supabaseAdmin
           .from("seen_listings")
           .select("item_id")
@@ -74,6 +75,8 @@ export async function POST(req: NextRequest) {
           skipped++;
           continue;
         }
+
+        // eBay's search often omits shipping (e.g local pickup)
 
         if (l.shipping == null && usedToday + apiCall + 1 <= DAILY_CAP) {
           apiCall++;
@@ -86,6 +89,9 @@ export async function POST(req: NextRequest) {
         }
 
         const total = l.price + (l.shipping ?? 0);
+
+        // Store every listing that reaches here, deal or not, so never looked again
+        // Unique item_id also stops overlapping runs from alerting twice
 
         const { error: claimError } = await supabaseAdmin
           .from("seen_listings")
@@ -104,12 +110,14 @@ export async function POST(req: NextRequest) {
           continue;
         }
 
+        // Not a deal once shipping is added. It's already stored so it's skipped next run without another getItem lookup
+
         if (total > target) {
           continue;
         }
         const underBy = target - total;
         const shippingText =
-          l.shipping !== undefined ? `$${l.shipping.toFixed(2)}` : "??";
+          l.shipping != null ? `$${l.shipping.toFixed(2)}` : "??";
 
         try {
           await sendDiscord([
@@ -126,7 +134,7 @@ export async function POST(req: NextRequest) {
 
               footer: {
                 text:
-                  l.shipping === undefined
+                  l.shipping == null
                     ? `${card.set_name} - Postage not included, check listing`
                     : `${card.set_name}`,
               },
@@ -142,7 +150,7 @@ export async function POST(req: NextRequest) {
 
                 {
                   name: "Target",
-                  value: `$${card.target_price.toFixed(2)}`,
+                  value: `$${target.toFixed(2)}`,
                   inline: true,
                 },
 
@@ -156,7 +164,26 @@ export async function POST(req: NextRequest) {
           ]);
 
           alerted++;
+
+          const { error: alertError } = await supabaseAdmin
+            .from("alerts")
+            .insert({
+              item_id: l.itemId,
+              card_id: card.id,
+              title: l.title,
+              url: l.url,
+              image_url: l.imageUrl,
+              price: l.price,
+              shipping: l.shipping ?? null,
+              total: total,
+              target,
+            });
+
+          if (alertError) {
+            console.error(`Failed to insert alert for ${l.itemId}`, alertError);
+          }
         } catch (error) {
+          // Alert failed - release the claim so the listing is retrieved next hour
           console.error(`Discord alert failed for ${l.itemId}`, error);
           const { error: releaseError } = await supabaseAdmin
             .from("seen_listings")

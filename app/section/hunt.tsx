@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getCurrentUser } from "@/lib/auth";
 import { connection } from "next/server";
 import SearchBrowser from "../component/searchbrowser";
+import ValueOverview from "../component/valueoverview";
 
 
 
@@ -38,7 +39,10 @@ await connection()
             Checked hourly. You&apos;re pinged when a listing, postage included,
             comes in under your target.
           </p>
+          
         </section>
+
+        <ValueOverview />
 
         <SearchBrowser cards={cards} />
 

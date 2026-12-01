@@ -46,12 +46,12 @@ For each missing card:
     search eBay (Buy it Now, ships to Australia, under target)
         ↓
     for each listing:
-        item price alone over target? → skip
+        item price + (shipping, if known) over target? → skip
         already in seen_listings? → skip
         no shipping in the search result? → look it up with getItem
         total = price + shipping to postcode
         claim it in seen_listings (unique key, duplicate → skip)
-        total over target? → skip (already stored, so it never looked up again)
+        total over target? → skip (already stored, so it's never looked up again)
         otherwise → Discord alert
                   → if Discord fails, release the claim so it retries next hour
         ↓   

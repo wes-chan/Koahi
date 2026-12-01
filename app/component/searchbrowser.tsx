@@ -32,7 +32,7 @@ export default function SearchBrowser({ cards }: { cards: Card[] }) {
           className="text-base min-w-0 flex-1 outline-none placeholder:text-muted-foreground bg-transparent"
         />
 
-        {query && (<button type="button" onClick={() => setQuery("")}><X aria-hidden="true" className="size-3.5"/></button>)}
+        {query && (<button type="button" className="cursor-pointer" onClick={() => setQuery("")}><X aria-hidden="true" className="size-3.5"/></button>)}
       </div>
     </search>
 
