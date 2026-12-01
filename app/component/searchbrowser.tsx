@@ -4,14 +4,12 @@ import { useState } from "react";
 import { Search, X } from "lucide-react";
 import List from "../component/list";
 import type { Card } from "@/lib/types";
+import { filterCards } from "@/lib/filter-card";
 
 export default function SearchBrowser({ cards }: { cards: Card[] }) {
   const [query, setQuery] = useState("");
 
-  const search = query.trim().toLowerCase();
-
-  const filteredCards = search ? cards.filter((card) => card.name.toLowerCase().includes(search) || card.set_name.toLowerCase().includes(search) || card.variation?.toLowerCase().includes(search)) :
-  cards;
+  const filteredCards = filterCards(cards, query);
 
   return (
 <div className="space-y-3">
