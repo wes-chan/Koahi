@@ -1,8 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/supabase-admin";
 
-export const DAILY_CAP = 2500;
-
 export async function getUsageToday() {
   const date = new Date().toISOString().slice(0, 10);
 
