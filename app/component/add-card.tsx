@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { addCard } from "@/lib/card";
+import { addCard } from "@/lib/cards/card";
 import {
   Dialog,
   DialogClose,

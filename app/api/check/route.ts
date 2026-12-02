@@ -1,8 +1,10 @@
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { supabaseAdmin } from "@/lib/supabase/supabase-admin";
 import { NextRequest, after } from "next/server";
 import { getToken, searchEbay, getShipping } from "@/lib/ebay";
 import { sendDiscord } from "@/lib/discord";
-import { getUsageToday, saveUsage, DAILY_CAP } from "@/lib/api-usage";
+import { getUsageToday, saveUsage } from "@/lib/usage/api-usage";
+import { canSpend } from "@/lib/usage/cap";
+import { totalCost, isDeal } from "@/lib/cards/pricing";
 
 export const maxDuration = 60;
 
@@ -24,14 +26,14 @@ export async function POST(req: NextRequest) {
       return;
     }
 
-    // The main checks, and notifications
+    // Search each card, alert on new deals
 
     let alerted = 0;
     let skipped = 0;
     let apiCall = 0;
     const { calls: usedToday } = await getUsageToday();
 
-    if (usedToday >= DAILY_CAP) {
+    if (!canSpend(usedToday)) {
       console.log("Daily API cap reached");
       return;
     }
@@ -42,7 +44,7 @@ export async function POST(req: NextRequest) {
     for (const card of cards) {
       if (!card.search_query || card.target_price == null) continue;
 
-      if (usedToday + apiCall + 1 > DAILY_CAP) break;
+      if (!canSpend(usedToday + apiCall)) break;
 
       let listings;
 
@@ -59,12 +61,12 @@ export async function POST(req: NextRequest) {
         break;
       }
 
+      const target = Number(card.target_price);
+
       for (const l of listings) {
-        const target = Number(card.target_price);
+        if (!isDeal(totalCost(l.price, l.shipping), target)) continue;
 
-        if (l.price + (l.shipping ?? 0) > target) continue;
-
-        // Skipping listings we've already check - saves a getItem call on repeat runs
+        // Skipping listings we've already checked - saves a getItem call on repeat runs
         const { data: seen } = await supabaseAdmin
           .from("seen_listings")
           .select("item_id")
@@ -78,7 +80,7 @@ export async function POST(req: NextRequest) {
 
         // eBay's search often omits shipping (e.g local pickup)
 
-        if (l.shipping == null && usedToday + apiCall + 1 <= DAILY_CAP) {
+        if (l.shipping == null && canSpend(usedToday + apiCall)) {
           apiCall++;
           try {
             l.shipping = await getShipping(token, l.itemId);
@@ -88,7 +90,7 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        const total = l.price + (l.shipping ?? 0);
+        const total = totalCost(l.price, l.shipping);
 
         // Store every listing that reaches here, deal or not, so never looked again
         // Unique item_id also stops overlapping runs from alerting twice
@@ -112,7 +114,7 @@ export async function POST(req: NextRequest) {
 
         // Not a deal once shipping is added. It's already stored so it's skipped next run without another getItem lookup
 
-        if (total > target) {
+        if (!isDeal(total, target)) {
           continue;
         }
         const underBy = target - total;
@@ -126,7 +128,7 @@ export async function POST(req: NextRequest) {
                 name: `New Deal - ${card.set_name}`,
               },
 
-              title: `${card.name} - ${card.variation ?? ""} `,
+              title: `${card.name}${card.variation ? ` - ${card.variation}` : ""}`,
               url: l.url,
               description: l.title,
               color: 15975999,

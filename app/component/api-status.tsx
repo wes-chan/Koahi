@@ -1,4 +1,5 @@
-import { DAILY_CAP, getUsageToday } from "@/lib/api-usage";
+import { getUsageToday } from "@/lib/usage/api-usage";
+import { DAILY_CAP } from "@/lib/usage/cap";
 import { connection } from "next/server";
 
 const STATUS = {
@@ -33,13 +34,20 @@ export default async function ApiStatus() {
   const status = getCheckerStatus(lastRun);
 
   return (
-  <footer className="flex justify-center border-t items-center gap-3">
-      <span className={`rounded-full ${status.dot} h-3 w-3`}></span>
+    <footer className="flex justify-center border-t border-border items-center gap-3 ">
+      
+      <span aria-hidden="true" className={`rounded-full ${status.dot} h-3 w-3`}></span>
+      <span className="sr-only">{status.label}</span>
 
-      <p className="text-sm py-2">
-        Last check {lastRunText} - {calls.toLocaleString()} /{" "}
-        {DAILY_CAP.toLocaleString()} calls today
+      <p className="text-sm py-2 text-muted-foreground ">
+        Checked {lastRunText} · {calls.toLocaleString()} / {DAILY_CAP.toLocaleString()} calls today 
+
       </p>
+
+
+
     </footer>
+
+
   );
 }

@@ -16,7 +16,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 
-import { setTarget, deleteCard } from "@/lib/card";
+import { setTarget, deleteCard } from "@/lib/cards/card";
 import { cn } from "cn";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
