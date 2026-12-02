@@ -1,8 +1,9 @@
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { supabaseAdmin } from "@/lib/supabase/supabase-admin";
 import { NextRequest, after } from "next/server";
 import { getToken, searchEbay, getShipping } from "@/lib/ebay";
 import { sendDiscord } from "@/lib/discord";
 import { getUsageToday, saveUsage, DAILY_CAP } from "@/lib/api-usage";
+import { totalCost, isDeal } from "@/lib/cards/pricing";
 
 export const maxDuration = 60;
 
@@ -62,7 +63,9 @@ export async function POST(req: NextRequest) {
       for (const l of listings) {
         const target = Number(card.target_price);
 
-        if (l.price + (l.shipping ?? 0) > target) continue;
+        if (!isDeal(totalCost(l.price, l.shipping), target)) continue;
+          
+
 
         // Skipping listings we've already check - saves a getItem call on repeat runs
         const { data: seen } = await supabaseAdmin
@@ -88,8 +91,8 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        const total = l.price + (l.shipping ?? 0);
-
+        const total = totalCost(l.price, l.shipping);
+  
         // Store every listing that reaches here, deal or not, so never looked again
         // Unique item_id also stops overlapping runs from alerting twice
 
@@ -112,7 +115,7 @@ export async function POST(req: NextRequest) {
 
         // Not a deal once shipping is added. It's already stored so it's skipped next run without another getItem lookup
 
-        if (total > target) {
+        if (!isDeal(total, target)) {
           continue;
         }
         const underBy = target - total;

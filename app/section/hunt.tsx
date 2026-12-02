@@ -1,14 +1,12 @@
 import ApiStatus from "../component/api-status";
 import AddCard from "../component/add-card";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { supabaseAdmin } from "@/lib/supabase/supabase-admin";
 import { getCurrentUser } from "@/lib/auth";
 import { connection } from "next/server";
 import SearchBrowser from "../component/searchbrowser";
 import StatTile from "../component/stat-tile";
-
-function daysAgoISO(days: number) {
-  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-}
+import { daysAgoISO } from "@/lib/dates";
+import { budgetTotal } from "@/lib/cards/pricing";
 
 export default async function HuntList() {
   await connection();
@@ -19,12 +17,11 @@ export default async function HuntList() {
     .eq("status", "missing")
     .order("target_price", { ascending: true, nullsFirst: false });
 
-  const thirtyDaysAgo = daysAgoISO(30);
 
   const dealsQuery = supabaseAdmin
     .from("alerts")
     .select("*", { count: "exact", head: true })
-    .gte("alerted_at", thirtyDaysAgo);
+    .gte("alerted_at", daysAgoISO(30));
 
   const userQuery = getCurrentUser();
 
@@ -38,8 +35,6 @@ export default async function HuntList() {
   if (error) return <p>Error: {error.message}</p>;
 
   const deals = readyDeals.count ?? 0;
-  const toFinish =
-    cards.reduce((sum, card) => sum + Number(card.target_price ?? 0), 0) ?? 0;
 
   return (
     <>
@@ -65,7 +60,7 @@ export default async function HuntList() {
                 <span className="text-lg font-bold text-muted-foreground">
                   $
                 </span>
-                {toFinish.toFixed(0)}
+                {budgetTotal(cards).toFixed(0)}
               </>
             }
           />
