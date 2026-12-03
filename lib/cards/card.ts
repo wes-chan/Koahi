@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { supabaseAdmin } from "../supabase/supabase-admin";
+
 import { createClient } from "../supabase/server";
 
 export async function setTarget(formData: FormData) {
@@ -25,7 +25,7 @@ export async function setTarget(formData: FormData) {
     return { error: "Enter a target price above $0" };
   }
 
-  const { error } = await supabaseAdmin
+  const { error } = await supabase
     .from("cards")
     .update({ target_price: price })
     .eq("id", id);
@@ -66,7 +66,7 @@ export async function addCard(formData: FormData) {
     return { error: "Enter a target price above $0, or leave it empty" };
   }
 
-  const { error } = await supabaseAdmin.from("cards").insert({
+  const { error } = await supabase.from("cards").insert({
     set_name,
     name,
     variation,
@@ -96,7 +96,7 @@ export async function deleteCard(formData: FormData) {
   const id = formData.get("id");
   if (typeof id !== "string" || !id) return { error: "Card ID is invalid" };
 
-  const { error } = await supabaseAdmin.from("cards").delete().eq("id", id);
+  const { error } = await supabase.from("cards").delete().eq("id", id);
 
   if (error) {
     console.error("deleteCard failed: ", error);
