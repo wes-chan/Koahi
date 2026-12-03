@@ -1,6 +1,6 @@
 import ApiStatus from "../component/api-status";
 import AddCard from "../component/add-card";
-import { supabaseAdmin } from "@/lib/supabase/supabase-admin";
+import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { connection } from "next/server";
 import SearchBrowser from "../component/searchbrowser";
@@ -11,14 +11,16 @@ import { budgetTotal } from "@/lib/cards/pricing";
 export default async function HuntList() {
   await connection();
 
-  const cardsQuery = supabaseAdmin
+  const supabase = await createClient();
+
+  const cardsQuery = supabase
     .from("cards")
     .select("id, set_name, name, variation, target_price")
     .eq("status", "missing")
     .order("target_price", { ascending: true, nullsFirst: false });
 
 
-  const dealsQuery = supabaseAdmin
+  const dealsQuery = supabase
     .from("alerts")
     .select("*", { count: "exact", head: true })
     .gte("alerted_at", daysAgoISO(30));

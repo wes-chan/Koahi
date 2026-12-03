@@ -71,6 +71,7 @@ export async function POST(req: NextRequest) {
           .from("seen_listings")
           .select("item_id")
           .eq("item_id", l.itemId)
+          .eq("card_id", card.id)
           .maybeSingle();
 
         if (seen) {
@@ -93,7 +94,7 @@ export async function POST(req: NextRequest) {
         const total = totalCost(l.price, l.shipping);
 
         // Store every listing that reaches here, deal or not, so never looked again
-        // Unique item_id also stops overlapping runs from alerting twice
+        // Unique (item_id, card_id) also stops overlapping runs from alerting twice
 
         const { error: claimError } = await supabaseAdmin
           .from("seen_listings")
@@ -190,7 +191,8 @@ export async function POST(req: NextRequest) {
           const { error: releaseError } = await supabaseAdmin
             .from("seen_listings")
             .delete()
-            .eq("item_id", l.itemId);
+            .eq("item_id", l.itemId)
+            .eq("card_id", card.id)
 
           if (releaseError) {
             console.error(
