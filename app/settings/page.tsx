@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { connection } from "next/server";
-// import DiscordForm from "../component/discord-form";
+import DiscordForm from "../component/discord-form";
 
 export default function SettingPage() {
 
@@ -42,6 +42,6 @@ async function SettingContent(){
     .select("discord_id")
     .maybeSingle();
 
-    return <p>{profile?.discord_id ?? "No Discord ID saved"}</p>;
+    return <DiscordForm discordId={profile?.discord_id ?? null}/>
 }
 
