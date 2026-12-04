@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase/supabase-admin";
 import { NextRequest, after } from "next/server";
 import { getToken, searchEbay, getShipping } from "@/lib/ebay";
-import { sendDiscord } from "@/lib/discord";
+import { sendDiscord, sendDM } from "@/lib/discord";
 import { getUsageToday, saveUsage } from "@/lib/usage/api-usage";
 import { canSpend } from "@/lib/usage/cap";
 import { totalCost, isDeal } from "@/lib/cards/pricing";
@@ -25,6 +25,22 @@ export async function POST(req: NextRequest) {
       console.error("Cards query failed: ", error);
       return;
     }
+
+    const userIds = [...new Set(cards.map((card) => card.user_id))];
+
+    const { data: profiles, error: profilesError } = await supabaseAdmin
+      .from("profiles")
+      .select("user_id, discord_id")
+      .in("user_id", userIds);
+
+    if (profilesError) {
+      console.error("Profiles query failed: ", profilesError);
+    }
+    const discordIds = new Map(
+      (profiles ?? []).map((p) => [p.user_id, p.discord_id]),
+    );
+
+    
 
     // Search each card, alert on new deals
 
@@ -71,6 +87,7 @@ export async function POST(req: NextRequest) {
           .from("seen_listings")
           .select("item_id")
           .eq("item_id", l.itemId)
+          .eq("card_id", card.id)
           .maybeSingle();
 
         if (seen) {
@@ -93,7 +110,7 @@ export async function POST(req: NextRequest) {
         const total = totalCost(l.price, l.shipping);
 
         // Store every listing that reaches here, deal or not, so never looked again
-        // Unique item_id also stops overlapping runs from alerting twice
+        // Unique (item_id, card_id) also stops overlapping runs from alerting twice
 
         const { error: claimError } = await supabaseAdmin
           .from("seen_listings")
@@ -121,49 +138,55 @@ export async function POST(req: NextRequest) {
         const shippingText =
           l.shipping != null ? `$${l.shipping.toFixed(2)}` : "??";
 
-        try {
-          await sendDiscord([
+        const embed = {
+          author: {
+            name: `New Deal - ${card.set_name}`,
+          },
+
+          title: `${card.name}${card.variation ? ` - ${card.variation}` : ""}`,
+          url: l.url,
+          description: l.title,
+          color: 15975999,
+          image: l.imageUrl ? { url: l.imageUrl } : undefined,
+
+          footer: {
+            text:
+              l.shipping == null
+                ? `${card.set_name} - Postage not included, check listing`
+                : `${card.set_name}`,
+          },
+
+          timestamp: new Date().toISOString(),
+
+          fields: [
             {
-              author: {
-                name: `New Deal - ${card.set_name}`,
-              },
-
-              title: `${card.name}${card.variation ? ` - ${card.variation}` : ""}`,
-              url: l.url,
-              description: l.title,
-              color: 15975999,
-              image: l.imageUrl ? { url: l.imageUrl } : undefined,
-
-              footer: {
-                text:
-                  l.shipping == null
-                    ? `${card.set_name} - Postage not included, check listing`
-                    : `${card.set_name}`,
-              },
-
-              timestamp: new Date().toISOString(),
-
-              fields: [
-                {
-                  name: "Price",
-                  value: `$${l.price.toFixed(2)} + ${shippingText}`,
-                  inline: true,
-                },
-
-                {
-                  name: "Target",
-                  value: `$${target.toFixed(2)}`,
-                  inline: true,
-                },
-
-                {
-                  name: "Under by",
-                  value: `$${underBy.toFixed(2)}`,
-                  inline: true,
-                },
-              ],
+              name: "Price",
+              value: `$${l.price.toFixed(2)} + ${shippingText}`,
+              inline: true,
             },
-          ]);
+
+            {
+              name: "Target",
+              value: `$${target.toFixed(2)}`,
+              inline: true,
+            },
+
+            {
+              name: "Under by",
+              value: `$${underBy.toFixed(2)}`,
+              inline: true,
+            },
+          ],
+        };
+
+        try {
+          const discordId = discordIds.get(card.user_id);
+
+          if (discordId) {
+            await sendDM(discordId, [embed]);
+          } else {
+            await sendDiscord([embed]);
+          }
 
           alerted++;
 
@@ -190,7 +213,8 @@ export async function POST(req: NextRequest) {
           const { error: releaseError } = await supabaseAdmin
             .from("seen_listings")
             .delete()
-            .eq("item_id", l.itemId);
+            .eq("item_id", l.itemId)
+            .eq("card_id", card.id);
 
           if (releaseError) {
             console.error(

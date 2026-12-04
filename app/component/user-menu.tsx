@@ -4,12 +4,12 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuItem,
   DropdownMenuGroup,
 } from "@/components/ui/dropdown-menu";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 
@@ -35,7 +35,7 @@ export default function UserMenu({ email }: { email: string }) {
           <p className="truncate text-sm font-medium">{email}</p>
         </div>
         <DropdownMenuGroup>
-             <DropdownMenuItem>Setting</DropdownMenuItem>
+             <DropdownMenuItem><Link href="/settings">Settings</Link></DropdownMenuItem>
         </DropdownMenuGroup>
         
          <DropdownMenuSeparator />
