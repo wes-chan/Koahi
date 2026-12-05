@@ -38,6 +38,16 @@ export default function Login() {
     }
   }
 
+  async function signInWithDiscord(){
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "discord",
+      options: { redirectTo: `${window.location.origin}/auth/callback`}
+    })
+
+    if (error) console.log(error.message)
+  }
+
   return (
     
       <div className="min-h-dvh flex flex-col">
@@ -65,6 +75,8 @@ export default function Login() {
                 required
               />
             </label>
+
+            <button type="button" onClick={signInWithDiscord}>Discord</button>
 
             <SubmitButton />
           </form>
