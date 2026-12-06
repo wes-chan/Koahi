@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/client";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { FaDiscord } from "react-icons/fa";
+import { ArrowLeft } from "lucide-react";
+
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -52,6 +54,7 @@ export default function Login() {
   }
 
   return (
+    
     <div className="min-h-dvh flex flex-col">
       <header>
         <Link href="/" className="text-2xl lowercase">
@@ -59,15 +62,22 @@ export default function Login() {
         </Link>
       </header>
 
-      <div className="flex-1 flex flex-col justify-center text-center px-5">
+      <div className="flex-1 flex flex-col justify-center px-5">
         <div className="w-full max-w-sm p-8 flex flex-col gap-4 mx-auto bg-card rounded-2xl shadow-sm border border-border">
-          <h1 className="text-3xl font-bold">Welcome back</h1>
-          <p className="text-base">
+
+          {step !== "choose" && (
+
+            <button type="button" onClick={() => setStep("choose")} className="self-start inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground cursor-pointer"><ArrowLeft aria-hidden="true" className="size-4"/> Back</button>
+          )}
+
+
+          <h1 className="text-3xl font-bold text-center">Welcome back</h1>
+          <p className="text-base text-center">
             Sign in to see your hunt list and get deal alerts
           </p>
 
           {step === "choose" && (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 ">
               <button
                 type="button"
                 className="w-full flex items-center justify-center gap-2 bg-[#5865F2] text-lg text-background rounded-full py-2 cursor-pointer hover:scale-102 duration-150 ease-in active:scale-100"
@@ -98,7 +108,7 @@ export default function Login() {
 
           {step === "email" && (
             <form action={sendLink} className="flex flex-col gap-3">
-              <label htmlFor="email" className="flex flex-col gap-1 ">
+              <label htmlFor="email" className="flex flex-col gap-1 text-left ">
                 Email
                 <input
                   className="w-full border border-muted-foreground rounded-sm py-2 px-3"
@@ -112,6 +122,8 @@ export default function Login() {
               </label>
 
               <SubmitButton />
+
+              
             </form>
           )}
         </div>

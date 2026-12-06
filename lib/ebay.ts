@@ -1,6 +1,12 @@
 import "server-only";
 
-const LOCATION = encodeURIComponent(`country=AU,zip=${process.env.POSTCODE}`);
+export const DEFAULT_POSTCODE = "2000";
+
+function locationFor(postcode: string | null) {
+ 
+  const zip = postcode ?? DEFAULT_POSTCODE;
+  return encodeURIComponent(`country=AU,zip=${zip}`);
+}
 
 type eBayItemSummary = {
   itemId: string;
@@ -23,7 +29,7 @@ type eBayItem = {
   shippingOptions?: eBayShippingOption[];
 };
 
-const bannedWord = ["custom", "proxy", "replica", "orica", "fake"];
+const bannedWords = ["custom", "proxy", "replica", "orica", "fake", "extended"];
 
 export async function getToken() {
   const auth = Buffer.from(
@@ -53,8 +59,9 @@ export async function searchEbay(
   token: string,
   query: string,
   maxPrice: number,
+  postcode: string | null
 ) {
-  const exclude = bannedWord.map((word) => `-${word}`).join(" ");
+  const exclude = bannedWords.map((word) => `-${word}`).join(" ");
 
   const params = new URLSearchParams({
     q: `${query} ${exclude}`,
@@ -69,7 +76,7 @@ export async function searchEbay(
       headers: {
         Authorization: `Bearer ${token}`,
         "X-EBAY-C-MARKETPLACE-ID": "EBAY_AU",
-        "X-EBAY-C-ENDUSERCTX": `contextualLocation=${LOCATION}`,
+        "X-EBAY-C-ENDUSERCTX": `contextualLocation=${locationFor(postcode)}`,
       },
     },
   );
@@ -91,14 +98,14 @@ export async function searchEbay(
   }));
 }
 
-export async function getShipping(token: string, itemId: string) {
+export async function getShipping(token: string, itemId: string, postcode: string | null) {
   const res = await fetch(
     `https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(itemId)}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,
         "X-EBAY-C-MARKETPLACE-ID": "EBAY_AU",
-        "X-EBAY-C-ENDUSERCTX": `contextualLocation=${LOCATION}`,
+        "X-EBAY-C-ENDUSERCTX": `contextualLocation=${locationFor(postcode)}`,
       },
     },
   );
@@ -113,3 +120,4 @@ export async function getShipping(token: string, itemId: string) {
     ? Number(data.shippingOptions[0].shippingCost.value)
     : undefined;
 }
+
