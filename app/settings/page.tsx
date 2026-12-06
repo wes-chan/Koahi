@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { connection } from "next/server";
 import DiscordForm from "../component/discord-form";
+import Postcode from "../component/postcode";
 
 export default function SettingPage() {
 
@@ -39,9 +40,15 @@ async function SettingContent(){
     const supabase = await createClient();
     const { data: profile } = await supabase
     .from("profiles")
-    .select("discord_id")
+    .select("discord_id, postcode")
     .maybeSingle();
 
-    return <DiscordForm discordId={profile?.discord_id ?? null}/>
+    return (
+      <div className="flex flex-col gap-4">
+    <DiscordForm discordId={profile?.discord_id ?? null}/>
+    <Postcode postcode={profile?.postcode ?? null}/>
+    </div>
+    
+    );
 }
 

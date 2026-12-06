@@ -7,10 +7,23 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
-    if (!error) return NextResponse.redirect(`${origin}/`);
+    if (!error) {
+      const discordId = data.user?.user_metadata?.provider_id;
+
+      if (discordId) {
+        const { error: saveError } = await supabase.from("profiles").upsert({
+          user_id: data.user.id,
+          discord_id: discordId,
+        });
+        if (saveError) {
+          console.error("Couldn't save Discord ID: ", saveError);
+        }
+      }
+
+      return NextResponse.redirect(`${origin}/`);
+    }
   }
-
   return NextResponse.redirect(`${origin}/login`);
 }

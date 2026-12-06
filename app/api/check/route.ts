@@ -30,17 +30,18 @@ export async function POST(req: NextRequest) {
 
     const { data: profiles, error: profilesError } = await supabaseAdmin
       .from("profiles")
-      .select("user_id, discord_id")
+      .select("user_id, discord_id, postcode")
       .in("user_id", userIds);
 
     if (profilesError) {
       console.error("Profiles query failed: ", profilesError);
     }
-    const discordIds = new Map(
-      (profiles ?? []).map((p) => [p.user_id, p.discord_id]),
+    const owners = new Map(
+      (profiles ?? []).map((p) => [
+        p.user_id,
+        { discordId: p.discord_id, postcode: p.postcode },
+      ]),
     );
-
-    
 
     // Search each card, alert on new deals
 
@@ -66,18 +67,17 @@ export async function POST(req: NextRequest) {
 
       apiCall++;
 
+      const owner = owners.get(card.user_id);
+      const discordId = owner?.discordId;
+      const postcode = owner?.postcode ?? null;
+      const target = Number(card.target_price);
+
       try {
-        listings = await searchEbay(
-          token,
-          card.search_query,
-          card.target_price,
-        );
+        listings = await searchEbay(token, card.search_query, target, postcode);
       } catch (error) {
         console.error("eBay search failed: ", error);
         break;
       }
-
-      const target = Number(card.target_price);
 
       for (const l of listings) {
         if (!isDeal(totalCost(l.price, l.shipping), target)) continue;
@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
         if (l.shipping == null && canSpend(usedToday + apiCall)) {
           apiCall++;
           try {
-            l.shipping = await getShipping(token, l.itemId);
+            l.shipping = await getShipping(token, l.itemId, postcode);
             console.log(`Looked up ${l.title} - ${l.shipping}`);
           } catch (error) {
             console.error(`getItem failed for ${l.itemId}:`, error);
@@ -180,8 +180,6 @@ export async function POST(req: NextRequest) {
         };
 
         try {
-          const discordId = discordIds.get(card.user_id);
-
           if (discordId) {
             await sendDM(discordId, [embed]);
           } else {
