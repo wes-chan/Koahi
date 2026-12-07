@@ -27,8 +27,9 @@ So I thought: **Why keep my collection in one place and do the hunting in anothe
 - Tailwind CSS + shadcn/ui
 - Supabase (PostgreSQL + Auth)
 - eBay Browse API
-- Discord Webhooks
+- Discord API + Webhook
 - Vercel + cron-job.org
+- Vitest
 
 ## How it works
 ```
