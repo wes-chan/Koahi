@@ -7,6 +7,7 @@ import SearchBrowser from "../component/searchbrowser";
 import StatTile from "../component/stat-tile";
 import { daysAgoISO } from "@/lib/dates";
 import { budgetTotal } from "@/lib/cards/pricing";
+import HuntTabs from "@/app/component/hunt-tabs";
 
 export default async function HuntList() {
   await connection();
@@ -22,8 +23,10 @@ export default async function HuntList() {
 
   const dealsQuery = supabase
     .from("alerts")
-    .select("*", { count: "exact", head: true })
-    .gte("alerted_at", daysAgoISO(30));
+    .select("id, title, url, price, shipping, total, target, alerted_at")
+    .gte("alerted_at", daysAgoISO(30))
+    .order("alerted_at", { ascending: false });
+    
 
   const userQuery = getCurrentUser();
 
@@ -36,7 +39,7 @@ export default async function HuntList() {
   const { data: cards, error } = readyCard;
   if (error) return <p>Error: {error.message}</p>;
 
-  const deals = readyDeals.count ?? 0;
+  const deals = readyDeals.data ?? [];
 
   return (
     <>
@@ -54,7 +57,7 @@ export default async function HuntList() {
 
         <dl className="grid grid-cols-3 gap-4 mb-4">
           <StatTile label="Watching" value={cards.length} />
-          <StatTile label="Deals" value={deals} />
+          <StatTile label="Deals" value={deals.length} />
           <StatTile
             label="Budget"
             value={
@@ -67,7 +70,7 @@ export default async function HuntList() {
             }
           />
         </dl>
-        <SearchBrowser cards={cards} />
+        <HuntTabs cards={cards} deals={deals}/>
       </main>
 
       <ApiStatus />

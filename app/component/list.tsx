@@ -12,7 +12,7 @@ export default function List({ cards }: { cards: Card[] }) {
           className="flex justify-between px-4 border-b py-4 items-center gap-3"
         >
           <div className="min-w-0 flex-1">
-            <h3 className="text-md font-bold truncate">{card.name}</h3>
+            <h3 className="text-base font-bold truncate">{card.name}</h3>
             <p className="text-sm text-muted-foreground truncate">
               {card.set_name} {card.variation && ` · ${card.variation}`}
             </p>
